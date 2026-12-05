@@ -2,18 +2,38 @@
 import { computed, ref } from 'vue'
 import landscape from '../assets/landscape.jpg'
 import { demoLabel } from '../routeCard.js'
+import { formatUSD, groupPrice } from '../pricing.js'
+import PlanBooking from './PlanBooking.vue'
 
 const props = defineProps({ places: { type: Array, required: true } })
 
 const selectedIds = ref([])
+const travelers = ref(1)
 const selected = computed(() => props.places.filter((p) => selectedIds.value.includes(p.id)))
-const totalCost = computed(() =>
-  selected.value.reduce((sum, p) => sum + Number(p.totalCost.replace(/\D/g, '')), 0),
+const perPersonCents = computed(() =>
+  selected.value.reduce((sum, p) => sum + p.priceCents, 0),
 )
+const groupTotal = computed(() => groupPrice(perPersonCents.value, travelers.value))
 </script>
 
 <template>
   <main>
+    <section class="calculator" aria-labelledby="calculator-title">
+      <div>
+        <h2 id="calculator-title">Plan calculator</h2>
+        <p v-if="selected.length">{{ selected.length }} {{ selected.length === 1 ? 'outing' : 'outings' }} · {{ formatUSD(perPersonCents) }} per person</p>
+        <p v-else>Select “Add to plan” on an outing below.</p>
+      </div>
+      <label>Travelers
+        <input v-model.number="travelers" type="number" min="1" step="1" required
+          :aria-invalid="groupTotal === null" aria-describedby="plan-price">
+      </label>
+      <div>
+        <span>Estimated total</span>
+        <output id="plan-price">{{ groupTotal === null ? 'Enter a positive whole number.' : formatUSD(groupTotal) }}</output>
+      </div>
+      <PlanBooking :places="selected" :travelers="travelers" :total="groupTotal" />
+    </section>
     <header class="cover">
       <div class="intro">
         <p class="kicker">Cambodia countryside</p>
@@ -57,11 +77,11 @@ const totalCost = computed(() =>
       <section v-if="selected.length" class="plan" aria-labelledby="plan-title">
         <div class="plan-heading">
           <h2 id="plan-title">Your plan</h2>
-          <button type="button" @click="selectedIds = []">Clear</button>
+          <button type="button" @click="selectedIds = []; travelers = 1">Clear</button>
         </div>
         <p class="plan-total" role="status">
           {{ selected.length }} {{ selected.length === 1 ? 'outing' : 'outings' }} ·
-          <strong>US${{ totalCost }}</strong> per person
+          <strong>{{ formatUSD(perPersonCents) }}</strong> per person
         </p>
         <div v-for="place in selected" :key="place.id" class="plan-stop">
           <h3>{{ place.name }}</h3>
@@ -102,11 +122,21 @@ li a span { border: 1px solid var(--line); border-radius: 50%; width: 2.2rem; he
 .plan-heading h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
 .plan-heading button { min-height: 44px; background: none; border: 0; padding: 0; color: var(--forest); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
 .plan-total { margin-top: .35rem; color: var(--muted); }
+.calculator { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: 1rem; padding: .75rem 1rem; background: #edf2e5; border: 1px solid var(--line); border-radius: .6rem; }
+.calculator h2 { font-size: 1.55rem; }
+.calculator > div:first-child { margin-right: auto; }
+.calculator p, .calculator label, .calculator span { font-size: .86rem; }
+.calculator p { color: var(--muted); }
+.calculator label, .calculator div { display: grid; gap: .25rem; }
+.calculator input { width: 6.5rem; padding: .5rem; border: 1px solid #758474; border-radius: .35rem; font: inherit; }
+.calculator output { font-size: 1.35rem; font-weight: 650; }
 .plan-stop { margin-top: 1.4rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .plan-stop h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); margin: 0 0 .55rem; letter-spacing: -.03em; }
 .plan-stop p + p { margin-top: .3rem; }
 .plan .demo { margin-top: 1.4rem; }
 @media (max-width: 720px) {
+  .calculator > div:first-child { flex-basis: 100%; }
+  .calculator { gap: .35rem 1rem; }
   .cover { grid-template-columns: 1fr; }
   .cover img { height: clamp(10rem, 44vw, 15rem); }
   .intro { padding: 1.6rem; }
