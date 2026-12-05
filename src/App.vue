@@ -23,6 +23,10 @@ onUnmounted(() => window.removeEventListener('hashchange', syncRoute))
 </script>
 
 <template>
+  <header class="masthead">
+    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">✳</span>Cambodia Field Guide</a>
+    <span class="region">Siem Reap</span>
+  </header>
   <PlaceList v-if="route.name === 'list'" :places="places" />
   <PlaceGuide v-else-if="route.name === 'guide'" :place="route.place" />
   <main v-else class="not-found">

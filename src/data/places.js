@@ -1,6 +1,7 @@
 export const places = [
   {
     id: 'palm-loom',
+    category: 'Craft',
     name: 'Palm Loom Workshop',
     activity: 'Try weaving with a local artisan',
     totalTime: '3 hours',
@@ -11,6 +12,7 @@ export const places = [
   },
   {
     id: 'lotus-pond',
+    category: 'Nature',
     name: 'Lotus Pond Walk',
     activity: 'Walk a short nature trail and watch birds',
     totalTime: '2 hours',
@@ -21,6 +23,7 @@ export const places = [
   },
   {
     id: 'breakfast-garden',
+    category: 'Food',
     name: 'Village Breakfast Garden',
     activity: 'Try a Khmer breakfast and see a cooking demonstration',
     totalTime: '4 hours',
