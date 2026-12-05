@@ -58,14 +58,17 @@ function confirm() {
 
 <template>
   <span class="booking-actions">
-    <button type="button" :disabled="!places.length || total === null" @click="open('form')">Book plan</button>
+    <button type="button" @click="open('form')">Book plan</button>
     <button type="button" class="secondary" @click="open('saved')">My bookings</button>
   </span>
   <Teleport to="body">
     <dialog ref="dialog" aria-labelledby="booking-heading">
-      <h2 id="booking-heading" tabindex="-1">{{ mode === 'form' ? 'Book your plan' : mode === 'confirmed' ? 'Demo booking saved' : 'My bookings' }}</h2>
-      <p class="note">Demo bookings stay in this browser. Real reservations require confirmation from a local host.</p>
-      <form v-if="mode === 'form'" @submit.prevent="confirm">
+      <h2 id="booking-heading" tabindex="-1">{{ mode === 'form' ? 'Where to book' : mode === 'confirmed' ? 'Demo booking saved' : 'My bookings' }}</h2>
+      <p v-if="mode === 'form'" class="note">
+        <a href="https://www.booking.com/things-to-do/city/kh/siemreab/tours.html">Book Siem Reap tours on Booking.com</a>
+      </p>
+      <p class="note">Demo bookings stay in this browser.</p>
+      <form v-if="mode === 'form' && places.length && total !== null" @submit.prevent="confirm">
         <p>{{ places.map(p => p.name).join(' · ') }}</p>
         <strong>{{ travelers }} {{ travelers === 1 ? 'traveler' : 'travelers' }} · {{ formatUSD(total) }} total</strong>
         <label>Preferred start in Cambodia (UTC+7)
@@ -73,6 +76,7 @@ function confirm() {
         </label>
         <button>Confirm demo booking</button>
       </form>
+      <p v-else-if="mode === 'form'">To try a demo booking, select an outing and enter a valid traveler count in the plan calculator.</p>
       <template v-else>
         <p v-if="!saved.length && !error">Your saved bookings will appear here.</p>
         <article v-for="(booking, index) in saved" :key="index">
